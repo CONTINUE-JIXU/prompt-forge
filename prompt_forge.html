@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提示词工坊 (Prompt Forge)</title>
+<style>
+/* ============================================
+   全局重置与基础变量
+   ============================================ */
+:root {
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --text: #1a1a1a;
+  --text-secondary: #6e6e73;
+  --border: #e5e5e7;
+  --accent: #0071e3;
+  --accent-hover: #005bb5;
+  --accent-light: #e8f1fd;
+  --shadow: 0 4px 24px rgba(0,0,0,0.06);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --transition: 0.25s ease;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(180deg, #f5f7fa 0%, #eef1f5 100%);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+/* ============================================
+   页面容器与响应式布局
+   ============================================ */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+@media (min-width: 768px) {
+  .container { padding: 40px 24px; }
+}
+
+/* ============================================
+   页面顶部标题区
+   ============================================ */
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+.header .subtitle {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+.header .guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: var(--card);
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--text);
+}
+.header .guide-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ============================================
+   通用卡片样式
+   ============================================ */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 20px;
+  transition: var(--transition);
+}
+@media (min-width: 768px) {
+  .card { padding: 28px; }
+}
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+.card-title .toggle-icon {
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: transform var(--transition);
+}
+.card-title.collapsed .toggle-icon {
+  transform: rotate(-90deg);
+}
+
+/* ============================================
+   表单控件通用样式
+   ============================================ */
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+input[type="text"],
+input[type="file"],
+textarea,
+select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-family: inherit;
+  background: #fafbfc;
+  transition: var(--transition);
+  outline: none;
+  color: var(--text);
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.7;
+}
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236e6e73' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+/* ============================================
+   按钮通用样式
+   ============================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-secondary {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger {
+  background: #fff0f0;
+  color: #d32f2f;
+  border: 1px solid #ffcdd2;
+}
+.btn-danger:hover { background: #ffe0e0; }
+.btn-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ============================================
+   核心操作层：输入区与角色选择
+   ============================================ */
+.input-area textarea {
+  font-size: 16px;
+  min-height: 140px;
+}
+.role-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.role-row .field { flex: 1; min-width: 200px; }
+.role-row .field.custom-role { flex: 2; min-width: 240px; }
+.role-row .btn { height: 44px; }
+
+/* ============================================
+   自定义行（平台、类型共用）
+   ============================================ */
+.custom-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.custom-row select,
+.custom-row input[type="text"] {
+  flex: 1;
+  min-width: 120px;
+}
+.custom-row .btn {
+  height: 44px;
+}
+
+/* ============================================
+   锻造按钮
+   ============================================ */
+.forge-btn-wrap {
+  text-align: center;
+  margin: 24px 0 8px;
+}
+.forge-btn {
+  padding: 14px 40px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 100px;
+  box-shadow: 0 4px 16px rgba(0,113,227,0.25);
+}
+.forge-btn:hover {
+  box-shadow: 0 6px 24px rgba(0,113,227,0.35);
+  transform: translateY(-2px);
+}
+
+/* ============================================
+   高级选项面板（折叠/展开）
+   ============================================ */
+.advanced-body {
+  overflow: hidden;
+  transition: max-height 0.35s ease, opacity 0.3s ease;
+  max-height: 2000px;
+  opacity: 1;
+}
+.advanced-body.collapsed {
+  max-height: 0;
+  opacity: 0;
+}
+.advanced-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .advanced-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 语言模式切换按钮组 */
+.lang-toggle {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.lang-toggle .btn {
+  padding: 8px 14px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.lang-toggle .btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* ============================================
+   范例演武场
+   ============================================ */
+.examples-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+@media (min-width: 640px) {
+  .examples-grid { grid-template-columns: 1fr 1fr; }
+}
+.example-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  background: #fafbfc;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+.example-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.example-card .ex-title {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.example-card .ex-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.example-card .ex-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.example-card .ex-delete:hover { background: #ffe0e0; color: #d32f2f; }
+.save-example-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: center;
+}
+.save-example-row input { flex: 1; }
+
+/* ============================================
+   成品展示区
+   ============================================ */
+.output-box {
+  background: #f8f9fb;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 160px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+  font-family: inherit;
+}
+.output-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+/* ============================================
+   历史记录与收藏区列表
+   ============================================ */
+.record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.record-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: var(--transition);
+}
+.record-item:hover { border-color: #d0d0d5; }
+.record-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #fafbfc;
+  cursor: pointer;
+  user-select: none;
+}
+.record-header .info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.record-header .badge {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 500;
+}
+.record-header .time {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.record-header .actions {
+  display: flex;
+  gap: 6px;
+}
+.record-header .actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 4px;
+  border-radius: 6px;
+  transition: var(--transition);
+  color: var(--text-secondary);
+}
+.record-header .actions button:hover { background: var(--accent-light); color: var(--accent); }
+.record-body {
+  padding: 14px;
+  border-top: 1px solid var(--border);
+  background: #fff;
+  display: none;
+}
+.record-body.open { display: block; }
+.record-body .field-row {
+  margin-bottom: 10px;
+}
+.record-body .field-row label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.record-body .field-row .value {
+  font-size: 14px;
+  color: var(--text);
+  background: #f8f9fb;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.record-body .field-row .value.empty {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+/* ============================================
+   收藏区标签
+   ============================================ */
+.tag-input-wrap {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: center;
+}
+.tag-input-wrap input { flex: 1; }
+.tag-list {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+}
+.tag .remove-tag {
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* ============================================
+   筛选栏
+   ============================================ */
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.filter-bar select { width: auto; min-width: 140px; }
+
+/* ============================================
+   底部工具栏
+   ============================================ */
+.footer-bar {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.footer-bar .btn {
+  padding: 10px 24px;
+}
+
+/* ============================================
+   模态框（使用指南）
+   ============================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  padding: 16px;
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  max-width: 520px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.3s ease;
+}
+.modal-overlay.open .modal {
+  transform: translateY(0) scale(1);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h3 { font-size: 18px; font-weight: 600; }
+.modal-header .close-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+.modal-header .close-btn:hover { background: #f0f0f2; color: var(--text); }
+.modal-body { padding: 24px; }
+.modal-body .step {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.modal-body .step:last-child { margin-bottom: 0; }
+.modal-body .step-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.modal-body .step-content h4 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.modal-body .step-content p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ============================================
+   Toast 提示
+   ============================================ */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #1a1a1a;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow);
+  z-index: 2000;
+  opacity: 0;
+  transition: all 0.35s ease;
+  white-space: nowrap;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ============================================
+   空状态
+   ============================================ */
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.empty-state .icon {
+  font-size: 36px;
+  margin-bottom: 8px;
+  opacity: 0.5;
+}
+
+/* ============================================
+   隐藏文件输入
+   ============================================ */
+#fileInput { display: none; }
+</style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+
+<!-- ============================================
+     页面顶部：标题、副标题、使用指南按钮
+     ============================================ -->
+<div class="container">
+  <div class="header">
+    <h1>⚒️ 提示词工坊</h1>
+    <div class="subtitle">把你的大白话，锻造成AI听得懂的完美指令</div>
+    <button class="guide-btn" onclick="openModal()">💡 使用指南</button>
+  </div>
+
+  <!-- ============================================
+       核心操作层：大白话输入、角色选择、自定义角色
+       ============================================ -->
+  <div class="card input-area">
+    <label for="userInput">用大白话描述你想让AI做什么...</label>
+    <textarea id="userInput" placeholder="例如：帮我写一段关于人工智能对未来教育影响的分析，要通俗易懂，适合公众号文章..."></textarea>
+
+    <div class="role-row">
+      <div class="field">
+        <label for="roleSelect">选择角色</label>
+        <select id="roleSelect">
+          <option value="通用AI助手">通用AI助手</option>
+          <option value="资深程序员">资深程序员</option>
+          <option value="专业作家/编辑">专业作家/编辑</option>
+          <option value="创意设计师">创意设计师</option>
+          <option value="逻辑学者">逻辑学者</option>
+          <option value="全能翻译官">全能翻译官</option>
+        </select>
+      </div>
+      <div class="field custom-role">
+        <label for="customRoleInput">自定义角色</label>
+        <input type="text" id="customRoleInput" placeholder="输入新角色名称...">
+      </div>
+      <button class="btn btn-secondary" onclick="saveCustomRole()">保存</button>
+      <button class="btn btn-danger" onclick="deleteCustomRole()">删除</button>
+    </div>
+
+    <div class="forge-btn-wrap">
+      <button class="btn btn-primary forge-btn" onclick="forgePrompt()">⚒️ 锻造提示词</button>
+    </div>
+  </div>
+
+  <!-- ============================================
+       高级选项面板（默认折叠）
+       ============================================ -->
+  <div class="card">
+    <div class="card-title" onclick="toggleAdvanced()">
+      <span>⚙️ 高级选项</span>
+      <span class="toggle-icon" id="advToggleIcon">▼</span>
+    </div>
+    <div class="advanced-body" id="advancedBody">
+      <div class="advanced-grid">
+        <div class="field">
+          <label for="platformSelect">AI平台</label>
+          <div class="custom-row">
+            <select id="platformSelect" onchange="onPlatformChange()">
+              <option value="通用">通用</option>
+              <option value="Kimi">Kimi</option>
+              <option value="DeepSeek">DeepSeek</option>
+              <option value="通义千问">通义千问</option>
+              <option value="豆包">豆包</option>
+              <option value="ChatGPT">ChatGPT</option>
+              <option value="Midjourney">Midjourney</option>
+            </select>
+            <input type="text" id="customPlatformInput" placeholder="新平台名称...">
+            <button class="btn btn-secondary" onclick="saveCustomPlatform()">保存</button>
+            <button class="btn btn-danger" onclick="deleteCustomPlatform()">删除</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="outputTypeSelect">输出类型</label>
+          <div class="custom-row">
+            <select id="outputTypeSelect">
+              <option value="文本创作">文本创作</option>
+              <option value="图片生成">图片生成</option>
+              <option value="角色扮演">角色扮演</option>
+              <option value="视频脚本">视频脚本</option>
+              <option value="代码工具">代码工具</option>
+              <option value="数据分析">数据分析</option>
+              <option value="音乐/音频">音乐/音频</option>
+            </select>
+            <input type="text" id="customOutputTypeInput" placeholder="新输出类型...">
+            <button class="btn btn-secondary" onclick="saveCustomOutputType()">保存</button>
+            <button class="btn btn-danger" onclick="deleteCustomOutputType()">删除</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label>语言模式</label>
+        <div class="lang-toggle" id="langToggle">
+          <button class="btn btn-secondary active" data-mode="zh-zh" onclick="setLangMode('zh-zh')">中文入/中文出</button>
+          <button class="btn btn-secondary" data-mode="zh-en" onclick="setLangMode('zh-en')">中文入/英文出</button>
+          <button class="btn btn-secondary" data-mode="en-en" onclick="setLangMode('en-en')">英文入/英文出</button>
+          <button class="btn btn-secondary" data-mode="en-zh" onclick="setLangMode('en-zh')">英文入/中文出</button>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="customLangModeInput" placeholder="如：日文入/日文出" style="flex:1; min-width:140px;">
+          <button class="btn btn-secondary" onclick="saveCustomLangMode()">保存</button>
+          <button class="btn btn-danger" onclick="deleteCustomLangMode()">删除</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label for="formatInput">格式要求（选填）</label>
+        <input type="text" id="formatInput" placeholder="如：分点列出、300字以内、用表格呈现...">
+      </div>
+
+      <!-- 范例演武场 -->
+      <div style="margin-top:20px;">
+        <div class="card-title" onclick="toggleExamples()" id="examplesTitle">
+          <span>📖 范例演武场</span>
+          <span class="toggle-icon" id="exToggleIcon">▼</span>
+        </div>
+        <div class="advanced-body" id="examplesBody">
+          <div class="examples-grid" id="examplesGrid"></div>
+          <div class="save-example-row">
+            <input type="text" id="exampleTitleInput" placeholder="范例标题...">
+            <button class="btn btn-secondary" onclick="saveCurrentAsExample()">将当前提示词存入范例库</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       成品展示与操作区
+       ============================================ -->
+  <div class="card">
+    <div class="card-title" style="cursor:default;">
+      <span>✨ 锻造成品</span>
+    </div>
+    <div class="output-box" id="outputBox">点击上方「锻造提示词」按钮，成品将在这里呈现...</div>
+    <div class="output-actions">
+      <button class="btn btn-secondary" onclick="copyOutput()">📋 一键复制</button>
+      <button class="btn btn-secondary" onclick="favoriteOutput()">⭐ 收藏</button>
+      <button class="btn btn-danger" onclick="resetAll()">🔄 重置</button>
+    </div>
+  </div>
+
+  <!-- ============================================
+       历史记录区（可折叠）
+       ============================================ -->
+  <div class="card">
+    <div class="card-title" onclick="toggleHistory()">
+      <span>📜 历史记录</span>
+      <span class="toggle-icon" id="histToggleIcon">▼</span>
+    </div>
+    <div class="advanced-body" id="historyBody">
+      <div class="filter-bar">
+        <label style="margin-bottom:0;">筛选：</label>
+        <select id="historyFilter" onchange="renderHistory()">
+          <option value="all">全部类型</option>
+          <option value="文本创作">文本创作</option>
+          <option value="图片生成">图片生成</option>
+          <option value="角色扮演">角色扮演</option>
+          <option value="视频脚本">视频脚本</option>
+          <option value="代码工具">代码工具</option>
+          <option value="数据分析">数据分析</option>
+          <option value="音乐/音频">音乐/音频</option>
+        </select>
+      </div>
+      <div class="record-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       收藏区（可折叠）
+       ============================================ -->
+  <div class="card">
+    <div class="card-title" onclick="toggleFavorites()">
+      <span>⭐ 我的收藏</span>
+      <span class="toggle-icon" id="favToggleIcon">▼</span>
+    </div>
+    <div class="advanced-body" id="favoritesBody">
+      <div class="filter-bar">
+        <label style="margin-bottom:0;">筛选：</label>
+        <select id="favFilter" onchange="renderFavorites()">
+          <option value="all">全部类型</option>
+          <option value="文本创作">文本创作</option>
+          <option value="图片生成">图片生成</option>
+          <option value="角色扮演">角色扮演</option>
+          <option value="视频脚本">视频脚本</option>
+          <option value="代码工具">代码工具</option>
+          <option value="数据分析">数据分析</option>
+          <option value="音乐/音频">音乐/音频</option>
+        </select>
+      </div>
+      <div class="record-list" id="favoritesList"></div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       底部工具栏：导入/导出配置
+       ============================================ -->
+  <div class="footer-bar">
+    <button class="btn btn-secondary" onclick="exportConfig()">📤 导出配置</button>
+    <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">📥 导入配置</button>
+    <input type="file" id="fileInput" accept=".json" onchange="importConfig(this)">
+  </div>
+</div>
+
+<!-- ============================================
+     使用指南模态框
+     ============================================ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>💡 使用指南</h3>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>描述你的需求</h4>
+          <p>在输入框中用大白话写下你想让AI做什么，越具体越好。选择或自定义一个角色，让AI以专业视角回应。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>调整高级选项</h4>
+          <p>展开「高级选项」，选择目标AI平台、输出类型、语言模式和格式要求。系统会自动优化提示词结构。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>锻造并使用</h4>
+          <p>点击「锻造提示词」，复制成品到任意AI工具中使用。历史记录和收藏会自动保存，随时回顾。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast 提示 -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================
+   数据存储键名定义
+   ============================================ */
+const KEYS = {
+  customRoles: 'pf_customRoles',
+  customPlatforms: 'pf_customPlatforms',
+  customOutputTypes: 'pf_customOutputTypes',
+  customLangModes: 'pf_customLangModes',
+  history: 'pf_history',
+  favorites: 'pf_favorites',
+  examples: 'pf_examples'
+};
+
+/* ============================================
+   默认范例数据
+   ============================================ */
+const DEFAULT_EXAMPLES = [
+  { id: 'ex_default_1', title: '公众号爆款标题', text: '帮我写5个关于「AI改变职场」的公众号标题，要求吸引眼球、有悬念感、适合30岁左右的职场人群阅读。', role: '专业作家/编辑', platform: '通用', type: '文本创作', lang: 'zh-zh', format: '分点列出，每句不超过20字' },
+  { id: 'ex_default_2', title: 'Python爬虫脚本', text: '写一个Python脚本，用requests和BeautifulSoup爬取豆瓣电影Top250的电影名称、评分和简介，保存到CSV文件。', role: '资深程序员', platform: '通用', type: '代码工具', lang: 'zh-zh', format: '代码加注释，附带使用说明' },
+  { id: 'ex_default_3', title: 'Midjourney插画提示', text: '一幅赛博朋克风格的中国古城夜景，霓虹灯光倒映在河面上，远处有飞艇划过天空，细节丰富，电影级光影。', role: '创意设计师', platform: 'Midjourney', type: '图片生成', lang: 'zh-en', format: '英文输出，包含风格参数' },
+  { id: 'ex_default_4', title: '短视频脚本', text: '写一个30秒的科普短视频脚本，主题是「为什么咖啡会让你清醒」，风格轻松幽默，适合抖音平台。', role: '专业作家/编辑', platform: '通用', type: '视频脚本', lang: 'zh-zh', format: '分镜+台词+时长标注' }
+];
+
+/* ============================================
+   预设值常量
+   ============================================ */
+const PRESET_ROLES = ['通用AI助手','资深程序员','专业作家/编辑','创意设计师','逻辑学者','全能翻译官'];
+const PRESET_PLATFORMS = ['通用','Kimi','DeepSeek','通义千问','豆包','ChatGPT','Midjourney'];
+const PRESET_OUTPUT_TYPES = ['文本创作','图片生成','角色扮演','视频脚本','代码工具','数据分析','音乐/音频'];
+const PRESET_LANG_MODES = ['zh-zh','zh-en','en-en','en-zh'];
+
+/* ============================================
+   状态变量
+   ============================================ */
+let currentLangMode = 'zh-zh';
+let currentOutput = '';
+let lastForgeData = null;
+
+/* ============================================
+   初始化：加载LocalStorage数据并渲染界面
+   ============================================ */
+function init() {
+  loadCustomRoles();
+  loadCustomPlatforms();
+  loadCustomOutputTypes();
+  loadCustomLangModes();
+  renderExamples();
+  renderHistory();
+  renderFavorites();
+}
+
+/* ============================================
+   LocalStorage 读写辅助函数
+   ============================================ */
+function loadData(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function saveData(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+/* ============================================
+   自定义角色：加载、保存、删除
+   ============================================ */
+function loadCustomRoles() {
+  const roles = loadData(KEYS.customRoles, []);
+  const select = document.getElementById('roleSelect');
+  select.innerHTML = '';
+  PRESET_ROLES.forEach(r => {
+    const opt = document.createElement('option');
+    opt.value = r; opt.textContent = r;
+    select.appendChild(opt);
+  });
+  roles.forEach(r => {
+    const opt = document.createElement('option');
+    opt.value = r; opt.textContent = r;
+    select.appendChild(opt);
+  });
+}
+function saveCustomRole() {
+  const input = document.getElementById('customRoleInput');
+  const name = input.value.trim();
+  if (!name) { showToast('请输入角色名称'); return; }
+  const roles = loadData(KEYS.customRoles, []);
+  if (PRESET_ROLES.includes(name) || roles.includes(name)) { showToast('该角色已存在'); return; }
+  roles.push(name);
+  saveData(KEYS.customRoles, roles);
+  loadCustomRoles();
+  document.getElementById('roleSelect').value = name;
+  input.value = '';
+  showToast('自定义角色已保存');
+}
+function deleteCustomRole() {
+  const select = document.getElementById('roleSelect');
+  const name = select.value;
+  if (PRESET_ROLES.includes(name)) { showToast('预设角色不能删除'); return; }
+  let roles = loadData(KEYS.customRoles, []);
+  roles = roles.filter(r => r !== name);
+  saveData(KEYS.customRoles, roles);
+  loadCustomRoles();
+  showToast('自定义角色已删除');
+}
+
+/* ============================================
+   自定义平台：加载、保存、删除
+   ============================================ */
+function loadCustomPlatforms() {
+  const platforms = loadData(KEYS.customPlatforms, []);
+  const select = document.getElementById('platformSelect');
+  select.innerHTML = '';
+  PRESET_PLATFORMS.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = p;
+    select.appendChild(opt);
+  });
+  platforms.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = p;
+    select.appendChild(opt);
+  });
+}
+function saveCustomPlatform() {
+  const input = document.getElementById('customPlatformInput');
+  const name = input.value.trim();
+  if (!name) { showToast('请输入平台名称'); return; }
+  const platforms = loadData(KEYS.customPlatforms, []);
+  if (PRESET_PLATFORMS.includes(name) || platforms.includes(name)) { showToast('该平台已存在'); return; }
+  platforms.push(name);
+  saveData(KEYS.customPlatforms, platforms);
+  loadCustomPlatforms();
+  document.getElementById('platformSelect').value = name;
+  input.value = '';
+  showToast('自定义平台已保存');
+}
+function deleteCustomPlatform() {
+  const select = document.getElementById('platformSelect');
+  const name = select.value;
+  if (PRESET_PLATFORMS.includes(name)) { showToast('预设平台不能删除'); return; }
+  let platforms = loadData(KEYS.customPlatforms, []);
+  platforms = platforms.filter(p => p !== name);
+  saveData(KEYS.customPlatforms, platforms);
+  loadCustomPlatforms();
+  showToast('自定义平台已删除');
+}
+
+/* ============================================
+   自定义输出类型：加载、保存、删除
+   ============================================ */
+function loadCustomOutputTypes() {
+  const types = loadData(KEYS.customOutputTypes, []);
+  const select = document.getElementById('outputTypeSelect');
+  select.innerHTML = '';
+  PRESET_OUTPUT_TYPES.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t; opt.textContent = t;
+    select.appendChild(opt);
+  });
+  types.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t; opt.textContent = t;
+    select.appendChild(opt);
+  });
+}
+function saveCustomOutputType() {
+  const input = document.getElementById('customOutputTypeInput');
+  const name = input.value.trim();
+  if (!name) { showToast('请输入输出类型'); return; }
+  const types = loadData(KEYS.customOutputTypes, []);
+  if (PRESET_OUTPUT_TYPES.includes(name) || types.includes(name)) { showToast('该输出类型已存在'); return; }
+  types.push(name);
+  saveData(KEYS.customOutputTypes, types);
+  loadCustomOutputTypes();
+  document.getElementById('outputTypeSelect').value = name;
+  input.value = '';
+  showToast('自定义输出类型已保存');
+}
+function deleteCustomOutputType() {
+  const select = document.getElementById('outputTypeSelect');
+  const name = select.value;
+  if (PRESET_OUTPUT_TYPES.includes(name)) { showToast('预设输出类型不能删除'); return; }
+  let types = loadData(KEYS.customOutputTypes, []);
+  types = types.filter(t => t !== name);
+  saveData(KEYS.customOutputTypes, types);
+  loadCustomOutputTypes();
+  showToast('自定义输出类型已删除');
+}
+
+/* ============================================
+   自定义语言模式：加载、保存、删除
+   ============================================ */
+function loadCustomLangModes() {
+  const modes = loadData(KEYS.customLangModes, []);
+  const container = document.getElementById('langToggle');
+  // 清除旧的自定义按钮
+  container.querySelectorAll('.btn[data-custom="true"]').forEach(b => b.remove());
+  modes.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-secondary';
+    btn.dataset.mode = m.mode;
+    btn.dataset.custom = 'true';
+    btn.textContent = m.label;
+    btn.onclick = () => setLangMode(m.mode);
+    container.appendChild(btn);
+  });
+  // 刷新active状态
+  setLangMode(currentLangMode);
+}
+function saveCustomLangMode() {
+  const input = document.getElementById('customLangModeInput');
+  const label = input.value.trim();
+  if (!label) { showToast('请输入语言模式名称'); return; }
+  const modes = loadData(KEYS.customLangModes, []);
+  // 检查是否与预设标签重复
+  const presetLabels = {'zh-zh':'中文入/中文出','zh-en':'中文入/英文出','en-en':'英文入/英文出','en-zh':'英文入/中文出'};
+  if (Object.values(presetLabels).includes(label) || modes.some(m => m.label === label)) {
+    showToast('该语言模式已存在'); return;
+  }
+  const modeId = 'custom_' + Date.now();
+  modes.push({ mode: modeId, label: label });
+  saveData(KEYS.customLangModes, modes);
+  loadCustomLangModes();
+  setLangMode(modeId);
+  input.value = '';
+  showToast('自定义语言模式已保存');
+}
+function deleteCustomLangMode() {
+  if (PRESET_LANG_MODES.includes(currentLangMode)) { showToast('预设语言模式不能删除'); return; }
+  let modes = loadData(KEYS.customLangModes, []);
+  const idx = modes.findIndex(m => m.mode === currentLangMode);
+  if (idx === -1) { showToast('请先选择一个自定义语言模式'); return; }
+  modes.splice(idx, 1);
+  saveData(KEYS.customLangModes, modes);
+  setLangMode('zh-zh');
+  loadCustomLangModes();
+  showToast('自定义语言模式已删除');
+}
+
+/* ============================================
+   高级选项面板：展开/折叠
+   ============================================ */
+function toggleAdvanced() {
+  const body = document.getElementById('advancedBody');
+  const icon = document.getElementById('advToggleIcon');
+  body.classList.toggle('collapsed');
+  icon.textContent = body.classList.contains('collapsed') ? '▶' : '▼';
+}
+
+/* ============================================
+   平台切换：Midjourney自动切换语言模式
+   ============================================ */
+function onPlatformChange() {
+  const platform = document.getElementById('platformSelect').value;
+  if (platform === 'Midjourney') {
+    setLangMode('zh-en');
+  }
+}
+
+/* ============================================
+   语言模式切换
+   ============================================ */
+function setLangMode(mode) {
+  currentLangMode = mode;
+  document.querySelectorAll('#langToggle .btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+}
+
+/* ============================================
+   范例演武场：渲染、折叠、填充、删除、保存
+   ============================================ */
+function toggleExamples() {
+  const body = document.getElementById('examplesBody');
+  const icon = document.getElementById('exToggleIcon');
+  body.classList.toggle('collapsed');
+  icon.textContent = body.classList.contains('collapsed') ? '▶' : '▼';
+}
+function renderExamples() {
+  const examples = loadData(KEYS.examples, DEFAULT_EXAMPLES);
+  const grid = document.getElementById('examplesGrid');
+  grid.innerHTML = '';
+  if (examples.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="icon">📭</div>暂无范例</div>';
+    return;
+  }
+  examples.forEach(ex => {
+    const card = document.createElement('div');
+    card.className = 'example-card';
+    card.innerHTML = `
+      <div class="ex-title">${escapeHtml(ex.title)}</div>
+      <div class="ex-text">${escapeHtml(ex.text)}</div>
+      <button class="ex-delete" onclick="deleteExample('${ex.id}',event)">&times;</button>
+    `;
+    card.onclick = (e) => {
+      if (e.target.classList.contains('ex-delete')) return;
+      fillExample(ex);
+    };
+    grid.appendChild(card);
+  });
+}
+function fillExample(ex) {
+  document.getElementById('userInput').value = ex.text;
+  document.getElementById('roleSelect').value = ex.role || '通用AI助手';
+  if (ex.platform) document.getElementById('platformSelect').value = ex.platform;
+  if (ex.type) document.getElementById('outputTypeSelect').value = ex.type;
+  if (ex.lang) setLangMode(ex.lang);
+  if (ex.format) document.getElementById('formatInput').value = ex.format;
+  showToast('范例已填入输入框');
+}
+function deleteExample(id, event) {
+  event.stopPropagation();
+  let examples = loadData(KEYS.examples, DEFAULT_EXAMPLES);
+  examples = examples.filter(e => e.id !== id);
+  saveData(KEYS.examples, examples);
+  renderExamples();
+  showToast('范例已删除');
+}
+function saveCurrentAsExample() {
+  const title = document.getElementById('exampleTitleInput').value.trim();
+  const text = document.getElementById('userInput').value.trim();
+  if (!title) { showToast('请输入范例标题'); return; }
+  if (!text) { showToast('输入框为空，无法保存范例'); return; }
+  const examples = loadData(KEYS.examples, DEFAULT_EXAMPLES);
+  const newEx = {
+    id: 'ex_' + Date.now(),
+    title: title,
+    text: text,
+    role: document.getElementById('roleSelect').value,
+    platform: document.getElementById('platformSelect').value,
+    type: document.getElementById('outputTypeSelect').value,
+    lang: currentLangMode,
+    format: document.getElementById('formatInput').value.trim()
+  };
+  examples.unshift(newEx);
+  saveData(KEYS.examples, examples);
+  document.getElementById('exampleTitleInput').value = '';
+  renderExamples();
+  showToast('范例已存入范例库');
+}
+
+/* ============================================
+   核心锻造逻辑：根据输入和选项生成结构化提示词
+   ============================================ */
+function forgePrompt() {
+  const rawInput = document.getElementById('userInput').value.trim();
+  if (!rawInput) { showToast('请先输入你的需求'); return; }
+
+  const role = document.getElementById('roleSelect').value;
+  const platform = document.getElementById('platformSelect').value;
+  const outputType = document.getElementById('outputTypeSelect').value;
+  const format = document.getElementById('formatInput').value.trim();
+  const langMode = currentLangMode;
+
+  // 构建结构化提示词
+  let result = '';
+
+  // 角色设定
+  result += `【角色设定】\n你是一位${role}。\n\n`;
+
+  // 任务描述
+  result += `【任务描述】\n${rawInput}\n\n`;
+
+  // 输出要求
+  result += `【输出要求】\n`;
+  result += `- 平台适配：针对 ${platform} 平台优化\n`;
+  result += `- 输出类型：${outputType}\n`;
+  result += `- 语言模式：${getLangModeLabel(langMode)}\n`;
+  if (format) {
+    result += `- 格式要求：${format}\n`;
+  }
+  result += `\n`;
+
+  // 平台特定优化
+  if (platform === 'Midjourney') {
+    result += `【Midjourney 专用参数建议】\n`;
+    result += `- 建议使用英文提示词以获得最佳效果\n`;
+    result += `- 可追加参数如 --ar 16:9 --v 6 --style raw\n`;
+    result += `- 强调视觉细节、光影、构图、风格关键词\n`;
+  } else if (platform === 'ChatGPT') {
+    result += `【ChatGPT 优化建议】\n`;
+    result += `- 使用分步指令（Step-by-step）提升逻辑性\n`;
+    result += `- 如需代码，请指定编程语言和框架版本\n`;
+  } else if (platform === 'DeepSeek') {
+    result += `【DeepSeek 优化建议】\n`;
+    result += `- 适合深度推理任务，可要求展示思考过程\n`;
+    result += `- 数学/代码类任务可要求详细推导步骤\n`;
+  } else if (platform === 'Kimi') {
+    result += `【Kimi 优化建议】\n`;
+    result += `- 支持长文本输入，可附带参考资料或链接\n`;
+    result += `- 适合文献分析、长文总结类任务\n`;
+  }
+
+  result += `\n【最终指令】\n请基于以上设定，以专业、高质量的标准完成这项任务。`;
+
+  // 语言模式处理：如果是中文入/英文出，追加翻译提示
+  if (langMode === 'zh-en') {
+    result += `\n\n【语言转换】\n请将以上提示词翻译为英文，保留所有结构化标记和参数。`;
+  } else if (langMode === 'en-zh') {
+    result += `\n\n【语言转换】\n请将以上提示词翻译为中文，保留所有结构化标记和参数。`;
+  }
+
+  currentOutput = result;
+  document.getElementById('outputBox').textContent = result;
+
+  // 保存历史记录
+  const record = {
+    id: 'hist_' + Date.now(),
+    time: new Date().toLocaleString('zh-CN'),
+    rawInput: rawInput,
+    role: role,
+    platform: platform,
+    type: outputType,
+    lang: langMode,
+    format: format,
+    result: result
+  };
+  lastForgeData = record;
+  let history = loadData(KEYS.history, []);
+  history.unshift(record);
+  if (history.length > 100) history = history.slice(0, 100);
+  saveData(KEYS.history, history);
+  renderHistory();
+
+  showToast('提示词锻造成功！');
+}
+function getLangModeLabel(mode) {
+  const map = { 'zh-zh': '中文输入 / 中文输出', 'zh-en': '中文输入 / 英文输出', 'en-en': '英文输入 / 英文输出', 'en-zh': '英文输入 / 中文输出' };
+  if (map[mode]) return map[mode];
+  const customs = loadData(KEYS.customLangModes, []);
+  const found = customs.find(m => m.mode === mode);
+  return found ? found.label : mode;
+}
+
+/* ============================================
+   成品操作：复制、收藏、重置
+   ============================================ */
+function copyOutput() {
+  if (!currentOutput) { showToast('暂无内容可复制'); return; }
+  navigator.clipboard.writeText(currentOutput).then(() => showToast('已复制到剪贴板'));
+}
+function favoriteOutput() {
+  if (!currentOutput) { showToast('请先锻造提示词'); return; }
+  const favorites = loadData(KEYS.favorites, []);
+  const data = lastForgeData || {
+    id: 'fav_' + Date.now(),
+    time: new Date().toLocaleString('zh-CN'),
+    rawInput: document.getElementById('userInput').value.trim() || '(无原文)',
+    role: document.getElementById('roleSelect').value,
+    platform: document.getElementById('platformSelect').value,
+    type: document.getElementById('outputTypeSelect').value,
+    lang: currentLangMode,
+    format: document.getElementById('formatInput').value.trim(),
+    result: currentOutput
+  };
+  data.id = 'fav_' + Date.now();
+  data.tags = [];
+  favorites.unshift(data);
+  saveData(KEYS.favorites, favorites);
+  renderFavorites();
+  showToast('已加入收藏');
+}
+function resetAll() {
+  document.getElementById('userInput').value = '';
+  document.getElementById('roleSelect').value = '通用AI助手';
+  document.getElementById('platformSelect').value = '通用';
+  document.getElementById('outputTypeSelect').value = '文本创作';
+  document.getElementById('formatInput').value = '';
+  document.getElementById('customRoleInput').value = '';
+  document.getElementById('customPlatformInput').value = '';
+  document.getElementById('customOutputTypeInput').value = '';
+  document.getElementById('customLangModeInput').value = '';
+  document.getElementById('outputBox').textContent = '点击上方「锻造提示词」按钮，成品将在这里呈现...';
+  currentOutput = '';
+  lastForgeData = null;
+  setLangMode('zh-zh');
+  showToast('已重置所有内容');
+}
+
+/* ============================================
+   历史记录区：渲染、展开/折叠、筛选
+   ============================================ */
+function toggleHistory() {
+  const body = document.getElementById('historyBody');
+  const icon = document.getElementById('histToggleIcon');
+  body.classList.toggle('collapsed');
+  icon.textContent = body.classList.contains('collapsed') ? '▶' : '▼';
+}
+function renderHistory() {
+  const filter = document.getElementById('historyFilter').value;
+  let history = loadData(KEYS.history, []);
+  if (filter !== 'all') history = history.filter(h => h.type === filter);
+  const list = document.getElementById('historyList');
+  list.innerHTML = '';
+  if (history.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">📭</div>暂无历史记录</div>';
+    return;
+  }
+  history.forEach(item => {
+    const el = createRecordItem(item, 'history');
+    list.appendChild(el);
+  });
+}
+
+/* ============================================
+   收藏区：渲染、展开/折叠、筛选、标签、删除
+   ============================================ */
+function toggleFavorites() {
+  const body = document.getElementById('favoritesBody');
+  const icon = document.getElementById('favToggleIcon');
+  body.classList.toggle('collapsed');
+  icon.textContent = body.classList.contains('collapsed') ? '▶' : '▼';
+}
+function renderFavorites() {
+  const filter = document.getElementById('favFilter').value;
+  let favorites = loadData(KEYS.favorites, []);
+  if (filter !== 'all') favorites = favorites.filter(f => f.type === filter);
+  const list = document.getElementById('favoritesList');
+  list.innerHTML = '';
+  if (favorites.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">⭐</div>暂无收藏</div>';
+    return;
+  }
+  favorites.forEach(item => {
+    const el = createRecordItem(item, 'favorite');
+    list.appendChild(el);
+  });
+}
+function addTag(id) {
+  const input = document.getElementById('tagInput_' + id);
+  const tag = input.value.trim();
+  if (!tag) return;
+  let favorites = loadData(KEYS.favorites, []);
+  const idx = favorites.findIndex(f => f.id === id);
+  if (idx === -1) return;
+  if (!favorites[idx].tags) favorites[idx].tags = [];
+  if (favorites[idx].tags.includes(tag)) { showToast('标签已存在'); return; }
+  favorites[idx].tags.push(tag);
+  saveData(KEYS.favorites, favorites);
+  renderFavorites();
+  showToast('标签已添加');
+}
+function removeTag(id, tag) {
+  let favorites = loadData(KEYS.favorites, []);
+  const idx = favorites.findIndex(f => f.id === id);
+  if (idx === -1) return;
+  favorites[idx].tags = favorites[idx].tags.filter(t => t !== tag);
+  saveData(KEYS.favorites, favorites);
+  renderFavorites();
+}
+
+/* ============================================
+   通用记录项渲染（历史记录与收藏共用）
+   ============================================ */
+function createRecordItem(item, mode) {
+  const div = document.createElement('div');
+  div.className = 'record-item';
+  div.dataset.id = item.id;
+
+  const isFav = mode === 'favorite';
+  const tagsHtml = isFav && item.tags && item.tags.length
+    ? `<div class="tag-list">${item.tags.map(t => `<span class="tag">${escapeHtml(t)} <span class="remove-tag" onclick="removeTag('${item.id}','${escapeHtml(t)}')">&times;</span></span>`).join('')}</div>`
+    : '';
+
+  div.innerHTML = `
+    <div class="record-header" onclick="toggleRecordBody('${item.id}')">
+      <div class="info">
+        <span class="badge">${escapeHtml(item.type)}</span>
+        <span class="badge" style="background:#f0f0f2;color:#6e6e73;">${escapeHtml(item.platform)}</span>
+        <span class="time">${item.time}</span>
+      </div>
+      <div class="actions">
+        <button onclick="copyRecord('${item.id}',event)" title="复制">📋</button>
+        ${isFav ? `<button onclick="deleteFavorite('${item.id}',event)" title="删除">🗑️</button>` : `<button onclick="addToFavFromHistory('${item.id}',event)" title="收藏">⭐</button>`}
+      </div>
+    </div>
+    <div class="record-body" id="body_${item.id}">
+      <div class="field-row">
+        <label>原始想法</label>
+        <div class="value">${escapeHtml(item.rawInput)}</div>
+      </div>
+      <div class="field-row">
+        <label>角色 / 平台 / 语言</label>
+        <div class="value">${escapeHtml(item.role)} / ${escapeHtml(item.platform)} / ${getLangModeLabel(item.lang)}</div>
+      </div>
+      ${item.format ? `<div class="field-row"><label>格式要求</label><div class="value">${escapeHtml(item.format)}</div></div>` : ''}
+      <div class="field-row">
+        <label>锻造成品</label>
+        <div class="value">${escapeHtml(item.result)}</div>
+      </div>
+      ${isFav ? `
+        <div class="field-row">
+          <label>标签管理</label>
+          <div class="tag-input-wrap">
+            <input type="text" id="tagInput_${item.id}" placeholder="输入标签后回车...">
+            <button class="btn btn-secondary" onclick="addTag('${item.id}')">添加</button>
+          </div>
+          ${tagsHtml}
+        </div>
+      ` : ''}
+    </div>
+  `;
+  return div;
+}
+function toggleRecordBody(id) {
+  const body = document.getElementById('body_' + id);
+  body.classList.toggle('open');
+}
+function copyRecord(id, event) {
+  event.stopPropagation();
+  const all = [...loadData(KEYS.history, []), ...loadData(KEYS.favorites, [])];
+  const item = all.find(i => i.id === id);
+  if (item) {
+    navigator.clipboard.writeText(item.result).then(() => showToast('已复制到剪贴板'));
+  }
+}
+function addToFavFromHistory(id, event) {
+  event.stopPropagation();
+  const history = loadData(KEYS.history, []);
+  const item = history.find(h => h.id === id);
+  if (!item) return;
+  let favorites = loadData(KEYS.favorites, []);
+  const newFav = { ...item, id: 'fav_' + Date.now(), tags: [] };
+  favorites.unshift(newFav);
+  saveData(KEYS.favorites, favorites);
+  renderFavorites();
+  showToast('已加入收藏');
+}
+function deleteFavorite(id, event) {
+  event.stopPropagation();
+  let favorites = loadData(KEYS.favorites, []);
+  favorites = favorites.filter(f => f.id !== id);
+  saveData(KEYS.favorites, favorites);
+  renderFavorites();
+  showToast('收藏已删除');
+}
+
+/* ============================================
+   底部工具栏：导出/导入配置（JSON）
+   ============================================ */
+function exportConfig() {
+  const data = {
+    customRoles: loadData(KEYS.customRoles, []),
+    customPlatforms: loadData(KEYS.customPlatforms, []),
+    customOutputTypes: loadData(KEYS.customOutputTypes, []),
+    customLangModes: loadData(KEYS.customLangModes, []),
+    history: loadData(KEYS.history, []),
+    favorites: loadData(KEYS.favorites, []),
+    examples: loadData(KEYS.examples, DEFAULT_EXAMPLES),
+    exportTime: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'prompt-forge-config-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('配置已导出');
+}
+function importConfig(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.customRoles) saveData(KEYS.customRoles, data.customRoles);
+      if (data.customPlatforms) saveData(KEYS.customPlatforms, data.customPlatforms);
+      if (data.customOutputTypes) saveData(KEYS.customOutputTypes, data.customOutputTypes);
+      if (data.customLangModes) saveData(KEYS.customLangModes, data.customLangModes);
+      if (data.history) saveData(KEYS.history, data.history);
+      if (data.favorites) saveData(KEYS.favorites, data.favorites);
+      if (data.examples) saveData(KEYS.examples, data.examples);
+      loadCustomRoles();
+      loadCustomPlatforms();
+      loadCustomOutputTypes();
+      loadCustomLangModes();
+      renderExamples();
+      renderHistory();
+      renderFavorites();
+      showToast('配置导入成功');
+    } catch (err) {
+      showToast('导入失败：文件格式错误');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+/* ============================================
+   使用指南模态框：打开/关闭
+   ============================================ */
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(event) {
+  if (event && event.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+/* ============================================
+   Toast 提示组件
+   ============================================ */
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+/* ============================================
+   HTML 转义辅助函数（防XSS）
+   ============================================ */
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+/* ============================================
+   页面加载完成后执行初始化
+   ============================================ */
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
